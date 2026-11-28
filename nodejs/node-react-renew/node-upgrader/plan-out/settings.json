@@ -1,0 +1,33 @@
+{
+  "node": "auto",
+  "yarn": null,
+  "source_lock": "auto",
+  "severity": "MEDIUM",
+  "registry": "https://registry.npmjs.org",
+  "mirror": null,
+  "db": null,
+  "fixer": "11.1.0",
+  "corepack": "0.36.0",
+  "allow_major_fixes": false,
+  "typecheck_script": null,
+  "workspace": null,
+  "test": "test",
+  "build": "build",
+  "start": null,
+  "start_args": [],
+  "health": "http://127.0.0.1:3000/",
+  "timeout": 900,
+  "startup_timeout": 60,
+  "repairs": 0,
+  "agent": "codex exec --sandbox workspace-write",
+  "internal": false,
+  "lts": {
+    "22": "2027-04-30",
+    "24": "2028-04-30",
+    "26": "2029-04-30"
+  },
+  "targets": [],
+  "network": null,
+  "container": true,
+  "image": "node-upgrader:local"
+}

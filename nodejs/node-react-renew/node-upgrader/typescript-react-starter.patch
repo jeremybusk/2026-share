@@ -1,0 +1,307 @@
+diff --git a/index.html b/index.html
+new file mode 100644
+index 0000000..c221d4b
+--- /dev/null
++++ b/index.html
+@@ -0,0 +1,13 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="utf-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++    <link rel="shortcut icon" href="/favicon.ico">
++    <title>React App</title>
++  </head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/src/index.tsx"></script>
++  </body>
++</html>
+diff --git a/package.json b/package.json
+index 5de3a51..58e215d 100644
+--- a/package.json
++++ b/package.json
+@@ -3,26 +3,26 @@
+   "version": "0.1.0",
+   "private": true,
+   "devDependencies": {
+-    "react-addons-test-utils": "^15.4.2",
+-    "react-scripts-ts": "1.0.6"
++    "@testing-library/dom": "^10.4.2",
++    "@testing-library/react": "^16.3.3",
++    "@types/node": "^22.0.0",
++    "@types/react": "^19.0.0",
++    "@types/react-dom": "^19.0.0",
++    "jsdom": "^31.0.1",
++    "typescript": "~5.9.3",
++    "vite": "^8.4.0",
++    "vitest": "^4.1.12"
+   },
+   "dependencies": {
+-    "@types/enzyme": "^2.7.2",
+-    "@types/jest": "^18.1.1",
+-    "@types/node": "^7.0.5",
+-    "@types/react": "^15.6.6",
+-    "@types/react-dom": "^0.14.22",
+-    "@types/react-redux": "^4.4.36",
+-    "enzyme": "^2.7.1",
+-    "react": "^15.4.2",
+-    "react-dom": "^15.4.2",
+-    "react-redux": "^5.0.2",
+-    "redux": "^3.6.0"
++    "react": "^19.2.0",
++    "react-dom": "^19.2.0",
++    "react-redux": "^9.2.0",
++    "redux": "^5.0.1"
+   },
+   "scripts": {
+-    "start": "react-scripts-ts start",
+-    "build": "react-scripts-ts build",
+-    "test": "react-scripts-ts test --env=jsdom",
+-    "eject": "react-scripts-ts eject"
++    "start": "vite",
++    "test": "vitest run --environment jsdom",
++    "typecheck": "tsc --noEmit",
++    "build": "tsc --noEmit && vite build --outDir build"
+   }
+ }
+diff --git a/public/index.html b/public/index.html
+deleted file mode 100644
+index aab5e3b..0000000
+--- a/public/index.html
++++ /dev/null
+@@ -1,31 +0,0 @@
+-<!doctype html>
+-<html lang="en">
+-  <head>
+-    <meta charset="utf-8">
+-    <meta name="viewport" content="width=device-width, initial-scale=1">
+-    <link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico">
+-    <!--
+-      Notice the use of %PUBLIC_URL% in the tag above.
+-      It will be replaced with the URL of the `public` folder during the build.
+-      Only files inside the `public` folder can be referenced from the HTML.
+-
+-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
+-      work correctly both with client-side routing and a non-root public URL.
+-      Learn how to configure a non-root public URL by running `npm run build`.
+-    -->
+-    <title>React App</title>
+-  </head>
+-  <body>
+-    <div id="root"></div>
+-    <!--
+-      This HTML file is a template.
+-      If you open it directly in the browser, you will see an empty page.
+-
+-      You can add webfonts, meta tags, or analytics to this file.
+-      The build step will place the bundled scripts into the <body> tag.
+-
+-      To begin the development, run `npm start`.
+-      To create a production bundle, use `npm run build`.
+-    -->
+-  </body>
+-</html>
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 2b4da0b..9af8bd3 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1,8 +1,10 @@
+ import * as React from 'react';
+-import * as ReactDOM from 'react-dom';
++import { render } from '@testing-library/react';
++import { it } from 'vitest';
+ import App from './App';
+ 
+ it('renders without crashing', () => {
+   const div = document.createElement('div');
+-  ReactDOM.render(<App />, div);
++  const { unmount } = render(<App />, { container: div });
++  unmount();
+ });
+diff --git a/src/App.tsx b/src/App.tsx
+index fdc9cf9..03f82f7 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -2,7 +2,7 @@ import * as React from 'react';
+ import './App.css';
+ import Hello from './components/Hello';
+ 
+-const logo = require('./logo.svg');
++import logo from './logo.svg';
+ 
+ function App() {
+   return (
+diff --git a/src/actions/index.tsx b/src/actions/index.tsx
+index 9660118..9db3f1a 100644
+--- a/src/actions/index.tsx
++++ b/src/actions/index.tsx
+@@ -1,11 +1,11 @@
+ 
+ import * as constants from '../constants';
+ 
+-export interface IncrementEnthusiasm {
++export type IncrementEnthusiasm = {
+     type: constants.INCREMENT_ENTHUSIASM;
+ }
+ 
+-export interface DecrementEnthusiasm {
++export type DecrementEnthusiasm = {
+     type: constants.DECREMENT_ENTHUSIASM;
+ }
+ 
+diff --git a/src/components/Hello.test.tsx b/src/components/Hello.test.tsx
+index 2469eb9..a38c7d6 100644
+--- a/src/components/Hello.test.tsx
++++ b/src/components/Hello.test.tsx
+@@ -1,30 +1,33 @@
+ import * as React from 'react';
+-import * as enzyme from 'enzyme';
++import { cleanup, render } from '@testing-library/react';
++import { afterEach, expect, it } from 'vitest';
+ import Hello from './Hello';
+ 
++afterEach(cleanup);
++
+ it('renders the correct text when no enthusiasm level is given', () => {
+-  const hello = enzyme.shallow(<Hello name="Daniel" />);
+-  expect(hello.find('.greeting').text()).toEqual('Hello Daniel!');
++  const hello = render(<Hello name="Daniel" />);
++  expect(hello.container.querySelector('.greeting')?.textContent).toEqual('Hello Daniel!');
+ });
+ 
+ it('renders the correct text with an explicit enthusiasm of 1', () => {
+-  const hello = enzyme.shallow(<Hello name="Daniel" enthusiasmLevel={1}/>);
+-  expect(hello.find('.greeting').text()).toEqual('Hello Daniel!');
++  const hello = render(<Hello name="Daniel" enthusiasmLevel={1}/>);
++  expect(hello.container.querySelector('.greeting')?.textContent).toEqual('Hello Daniel!');
+ });
+ 
+ it('renders the correct text with an explicit enthusiasm level of 5', () => {
+-  const hello = enzyme.shallow(<Hello name="Daniel" enthusiasmLevel={5} />);
+-  expect(hello.find('.greeting').text()).toEqual('Hello Daniel!!!!!');
++  const hello = render(<Hello name="Daniel" enthusiasmLevel={5} />);
++  expect(hello.container.querySelector('.greeting')?.textContent).toEqual('Hello Daniel!!!!!');
+ });
+ 
+ it('throws when the enthusiasm level is 0', () => {
+   expect(() => {
+-    enzyme.shallow(<Hello name="Daniel" enthusiasmLevel={0} />);
++    render(<Hello name="Daniel" enthusiasmLevel={0} />);
+   }).toThrow();
+ });
+ 
+ it('throws when the enthusiasm level is negative', () => {
+   expect(() => {
+-    enzyme.shallow(<Hello name="Daniel" enthusiasmLevel={-1} />);
++    render(<Hello name="Daniel" enthusiasmLevel={-1} />);
+   }).toThrow();
+ });
+diff --git a/src/containers/Hello.tsx b/src/containers/Hello.tsx
+index 8c5082a..e907586 100644
+--- a/src/containers/Hello.tsx
++++ b/src/containers/Hello.tsx
+@@ -1,7 +1,8 @@
+ import Hello from '../components/Hello';
+ import * as actions from '../actions/';
+ import { StoreState } from '../types/index';
+-import { connect, Dispatch } from 'react-redux';
++import { connect } from 'react-redux';
++import type { Dispatch } from 'redux';
+ 
+ export function mapStateToProps({ enthusiasmLevel, languageName }: StoreState) {
+   return {
+diff --git a/src/index.tsx b/src/index.tsx
+index 56fe739..33cb992 100644
+--- a/src/index.tsx
++++ b/src/index.tsx
+@@ -1,22 +1,20 @@
+ import * as React from 'react';
+-import * as ReactDOM from 'react-dom';
++import { createRoot } from 'react-dom/client';
+ 
+ import Hello from './containers/Hello';
+ import { Provider } from 'react-redux';
+ import { createStore } from 'redux';
+ import { enthusiasm } from './reducers/index';
+-import { StoreState } from './types/index';
+ 
+ import './index.css';
+ 
+-const store = createStore<StoreState>(enthusiasm, {
++const store = createStore(enthusiasm, {
+   enthusiasmLevel: 1,
+   languageName: 'TypeScript',
+ });
+ 
+-ReactDOM.render(
++createRoot(document.getElementById('root') as HTMLElement).render(
+   <Provider store={store}>
+     <Hello />
+-  </Provider>,
+-  document.getElementById('root') as HTMLElement
++  </Provider>
+ );
+diff --git a/src/reducers/index.tsx b/src/reducers/index.tsx
+index cd0bdcd..7779332 100644
+--- a/src/reducers/index.tsx
++++ b/src/reducers/index.tsx
+@@ -3,7 +3,7 @@ import { EnthusiasmAction } from '../actions';
+ import { StoreState } from '../types/index';
+ import { INCREMENT_ENTHUSIASM, DECREMENT_ENTHUSIASM } from '../constants/index';
+ 
+-export function enthusiasm(state: StoreState, action: EnthusiasmAction): StoreState {
++export function enthusiasm(state: StoreState = { enthusiasmLevel: 1, languageName: 'TypeScript' }, action: EnthusiasmAction): StoreState {
+   switch (action.type) {
+     case INCREMENT_ENTHUSIASM:
+       return { ...state, enthusiasmLevel: state.enthusiasmLevel + 1 };
+diff --git a/tsconfig.json b/tsconfig.json
+index ff45b44..a747417 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -1,29 +1,22 @@
+ {
+   "compilerOptions": {
+-    "outDir": "build/dist",
+-    "module": "commonjs",
+-    "target": "es5",
+-    "lib": ["es6", "dom"],
+-    "sourceMap": true,
+-    "allowJs": true,
+-    "jsx": "react",
+-    "moduleResolution": "node",
+-    "rootDir": "src",
++    "target": "ES2022",
++    "module": "ESNext",
++    "lib": [
++      "ES2022",
++      "DOM",
++      "DOM.Iterable"
++    ],
++    "jsx": "react-jsx",
++    "moduleResolution": "bundler",
++    "noEmit": true,
+     "noImplicitReturns": true,
+-    "noImplicitThis": true,
+-    "noImplicitAny": true,
+-    "strictNullChecks": true
++    "strict": true,
++    "types": [
++      "vite/client"
++    ]
+   },
+-  "exclude": [
+-    "node_modules",
+-    "build",
+-    "scripts",
+-    "acceptance-tests",
+-    "webpack",
+-    "jest",
+-    "src/setupTests.ts"
+-  ],
+-  "types": [
+-    "typePatches"
++  "include": [
++    "src"
+   ]
+ }
